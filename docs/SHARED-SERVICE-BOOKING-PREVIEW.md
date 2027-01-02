@@ -1,0 +1,3 @@
+# Charmin & Jermaine booking payment preview
+
+WGOS PR97 is the shared sandbox backend. Private preview entry: /service-booking.html?agreement=<synthetic signed agreement UUID>#access=<43-character staging token>. Do not use a production token. The fragment is removed before Stripe loads and is kept only in browser memory. Enable only in verified preview with WGOS_SERVICE_BOOKING_SITE_SANDBOX_ENABLED=true, WGOS_SERVICE_BOOKING_SITE_ORIGIN (exact site preview), WGOS_SERVICE_BOOKING_API_ORIGIN (exact WGOS isolated staging preview). Existing live routes are not replaced. Separate staging role/schema, Stripe account verification, browser checkout, availability and confirmation acceptance remain required.
