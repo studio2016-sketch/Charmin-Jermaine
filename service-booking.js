@@ -134,7 +134,7 @@
   }
 
   if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(agreementId) ||
-      !/^[A-Za-z0-9_-]{43}$/.test(access) || !/^charmin-jermaine-[a-z0-9-]+\.vercel\.app$/.test(location.hostname)) {
+      !/^[A-Za-z0-9_-]{43}$/.test(access) || !/^(?:charmin-jermaine-|charmin-jerma-git-)[a-z0-9-]+\.vercel\.app$/.test(location.hostname)) {
     show("Reopen the private staging link from the booking team.");
   } else {
     review();

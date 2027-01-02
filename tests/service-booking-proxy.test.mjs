@@ -29,3 +29,20 @@ test("agreement review uses the same private link and never opens a payment",asy
  const signed=await handleServiceBooking(req(body),env,upstream({...ready,state:"SIGNED"}));
  assert.equal((await signed.json()).agreement.signingUrl,undefined);
 });
+
+test("sends the private preview credential only to the paired WGOS project",async()=>{
+ const body={agreementId:id,access,action:"agreement"};
+ const paired="https://wgos-integrat-git-ec14e5-team-3-ku-mv-7i9yosu-hct-hc-gah-ap-1-q.vercel.app";
+ let calls=0;
+ const upstream=async(url,options)=>{
+  calls++;
+  assert.equal(url,paired+"/api/public/service-bookings/"+id);
+  assert.equal(options.headers["x-vercel-protection-bypass"],"internal-fixture");
+  return Response.json({ok:true,agreement:{mode:"TEST",brandId:brand,agreementId:id,title:"Rehearsal",state:"PREPARING"}});
+ };
+ const protectedEnv={...env,WGOS_BOOKING_PREVIEW_AUTH:"internal-fixture"};
+ assert.equal((await handleServiceBooking(req(body),protectedEnv,upstream)).status,503);
+ assert.equal(calls,0);
+ assert.equal((await handleServiceBooking(req(body),{...protectedEnv,WGOS_SERVICE_BOOKING_API_ORIGIN:paired},upstream)).status,200);
+ assert.equal(calls,1);
+});
