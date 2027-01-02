@@ -3,6 +3,18 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/booking-assets/:file",
+      "destination": "https://wgos.app/booking-assets/:file"
+    },
+    {
+      "source": "/sign/:id",
+      "destination": "https://wgos.app/api/booking/charminJermaine/sign/:id"
+    },
+    {
+      "source": "/pay/:id",
+      "destination": "https://wgos.app/api/booking/charminJermaine/pay/:id"
+    },
+    {
       "source": "/client",
       "destination": "/"
     },
@@ -16,38 +28,6 @@
     },
     {
       "source": "/proposal/:id/",
-      "destination": "/"
-    },
-    {
-      "source": "/pay/complete",
-      "destination": "/"
-    },
-    {
-      "source": "/pay/complete/",
-      "destination": "/"
-    },
-    {
-      "source": "/pay/cancelled",
-      "destination": "/"
-    },
-    {
-      "source": "/pay/cancelled/",
-      "destination": "/"
-    },
-    {
-      "source": "/sign/:id",
-      "destination": "/"
-    },
-    {
-      "source": "/sign/:id/",
-      "destination": "/"
-    },
-    {
-      "source": "/pay/:id",
-      "destination": "/"
-    },
-    {
-      "source": "/pay/:id/",
       "destination": "/"
     }
   ],
@@ -89,6 +69,10 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
         }
       ]
     },
@@ -98,6 +82,10 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
         }
       ]
     }
