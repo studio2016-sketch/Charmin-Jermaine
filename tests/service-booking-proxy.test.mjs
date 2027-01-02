@@ -1,6 +1,11 @@
 import test from "node:test";import assert from "node:assert/strict";import {handleServiceBooking} from "../lib/service-booking-proxy.mjs";
+import { POST } from "../api/service-booking.mjs";
 const site="https://brand-fixture.vercel.app",api="https://wgos-integration-staging-fixture.vercel.app",id="00000000-0000-4000-8000-000000000001",access="a".repeat(43),brand="charminJermaine";
 const env={VERCEL_ENV:"preview",WGOS_SERVICE_BOOKING_SITE_SANDBOX_ENABLED:"true",WGOS_SERVICE_BOOKING_SITE_ORIGIN:site,WGOS_SERVICE_BOOKING_API_ORIGIN:api};
+test("the serverless entry loads as native ESM with booking disabled by default", async () => {
+ const response = await POST(new Request(site + "/api/service-booking", {method:"POST"}));
+ assert.equal(response.status, 404);
+});
 const req=(body={agreementId:id,access},origin=site)=>new Request(site+"/api/service-booking",{method:"POST",headers:{"content-type":"application/json",origin},body:JSON.stringify(body)});
 test("rejects production, wrong origin, client price and cross-brand override",async()=>{
  let calls=0;const mock=async()=>{calls++;throw Error("unexpected")};
