@@ -38,7 +38,12 @@ async function showReceipt(){
  const data=await api("receipt",{orderId:id,key}),o=data.receipt;
  receipt.replaceChildren(el("h2",o.state==="PAID"?"Test payment confirmed":"Payment not confirmed"),el("p",o.title+" · "+o.quantity+" × "+money(o.unit_cents)),el("p","Order "+o.id,"small"));
  if(o.state==="PAID"&&o.tickets?.length){receipt.append(el("h3","Your ticket codes"));for(const t of o.tickets)receipt.append(el("p",t.id+(t.redeemed_at?" · Redeemed":""),"ticket-code"));}
- if(o.state==="PAID"&&o.kind==="DIGITAL")receipt.append(el("p","Test order recorded. Protected digital delivery is not enabled in this pilot."));
+ if(o.state==="PAID"&&o.kind==="DIGITAL"){
+  if(o.fulfillment!=="DIGITAL_DOWNLOAD")receipt.append(el("p","Test order recorded. Download delivery is currently unavailable."));
+  else {const button=el("button","Download purchase");button.type="button";button.addEventListener("click",async()=>{
+   button.disabled=true;try{const r=await fetch("/api/entertainment?op=download",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({orderId:id,key}),cache:"no-store"});if(!r.ok)throw new Error("Download unavailable");const blob=await r.blob(),url=URL.createObjectURL(blob),a=el("a");a.href=url;const match=(r.headers.get("content-disposition")||"").match(/filename="([A-Za-z0-9._-]+)"/);a.download=match?.[1]||"purchase";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch{say("Download unavailable. Please refresh your receipt.");}finally{button.disabled=false;}
+  });receipt.append(button);}
+ }
  if(o.state==="PAID"&&o.kind==="PHYSICAL")receipt.append(el("p","Test order recorded for manual shipping review. No real merchandise will ship."));
  if(o.state==="HELD"){const b=el("button","Refresh payment status");b.type="button";b.addEventListener("click",showReceipt);receipt.append(b);}
  }catch{receipt.replaceChildren(el("h2","Receipt unavailable"),el("p","Payment is not confirmed on this page. Refresh or contact the booking team."));}

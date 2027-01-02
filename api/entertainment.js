@@ -14,12 +14,13 @@ async function forward(req,method){
  try{
   const s=settings();if(!s)return json(method==="GET"?{enabled:false,items:[]}:{ok:false,error:"Store is not open."},method==="GET"?200:503);
   const op=new URL(req.url).searchParams.get("op")||"catalog";
-  if((method==="GET"&&op!=="catalog")||(method==="POST"&&!["checkout","receipt"].includes(op)))return json({ok:false},400);
+  if((method==="GET"&&op!=="catalog")||(method==="POST"&&!["checkout","receipt","download"].includes(op)))return json({ok:false},400);
   const body=method==="POST"?await req.text():undefined;
   if(body&&new TextEncoder().encode(body).length>4096)return json({ok:false},413);
   const u=new URL("/api/public/entertainment/catalog",s.base);
   u.searchParams.set("brand",BRAND);u.searchParams.set("op",op);
   const r=await fetch(u,{method,headers:{"Content-Type":"application/json","Authorization":"Bearer "+s.secret},body,cache:"no-store",redirect:"error"});
+  if(op==="download"&&r.ok){const disposition=r.headers.get("content-disposition")||'attachment; filename="download"';return new Response(r.body,{status:r.status,headers:{...headers,"Content-Type":"application/octet-stream","Content-Disposition":disposition,"X-Content-Type-Options":"nosniff"}});}
   return new Response(await r.text(),{status:r.status,headers});
  }catch{return json(method==="GET"?{enabled:false,items:[]}:{ok:false,error:"Store temporarily unavailable."},503);}
 }
