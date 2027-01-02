@@ -3,6 +3,16 @@
   "trailingSlash": false,
   "rewrites": [
     {
+      "source": "/sign/:id",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?:charmin-jermaine-|charmin-jerma-git-)[a-z0-9-]+\\.vercel\\.app"
+        }
+      ],
+      "destination": "/service-booking"
+    },
+    {
       "source": "/client",
       "destination": "/"
     },

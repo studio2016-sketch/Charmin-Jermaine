@@ -1,7 +1,7 @@
 name: Shared service booking preview checks
 on:
   push:
-    branches: [booking/shared-service-payment-preview]
+    branches: [booking/shared-service-payment-preview, booking/duo-onsite-sandbox]
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,3 +17,9 @@ jobs:
           node-version: "24"
       - run: node --test tests/service-booking-proxy.test.mjs
       - run: node --check service-booking.js
+      - name: Install browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/booking-browser" --no-save playwright@1.62.1
+          "$RUNNER_TEMP/booking-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Rehearse the mobile agreement and payment page
+        run: NODE_PATH="$RUNNER_TEMP/booking-browser/node_modules" node tests/booking-browser.cjs

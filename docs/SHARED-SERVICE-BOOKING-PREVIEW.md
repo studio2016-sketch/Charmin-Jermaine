@@ -1,3 +1,7 @@
-# Charmin & Jermaine booking payment preview
+# Charmin & Jermaine private booking preview
 
-WGOS PR97 is the shared sandbox backend. Private preview entry: /service-booking.html?agreement=<synthetic signed agreement UUID>#access=<43-character staging token>. Do not use a production token. The fragment is removed before Stripe loads and is kept only in browser memory. Enable only in verified preview with WGOS_SERVICE_BOOKING_SITE_SANDBOX_ENABLED=true, WGOS_SERVICE_BOOKING_SITE_ORIGIN (exact site preview), WGOS_SERVICE_BOOKING_API_ORIGIN (exact WGOS isolated staging preview). Existing live routes are not replaced. Separate staging role/schema, Stripe account verification, browser checkout, availability and confirmation acceptance remain required.
+The booking owner issues one private agreement link in WGOS. In the artist preview, `/sign/<agreement-id>#access=<token>` opens the SignWell agreement, waits for server verification, then offers the signed deposit or full payment. The same page displays the WGOS receipt. The original `/service-booking?agreement=<id>#access=<token>` preview entry also works.
+
+Use the isolated WGOS backend in WGOS PR 94, which builds on PR 97. Pin the branch-specific artist URL as `WGOS_SERVICE_BOOKING_SITE_ORIGIN` and the isolated backend URL as `WGOS_SERVICE_BOOKING_API_ORIGIN`. Set `WGOS_SERVICE_BOOKING_SITE_SANDBOX_ENABLED=true` for the verified preview. Private access stays in browser memory. Reopen the original link after reloading.
+
+Proxy regression tests run with `node --test tests/service-booking-proxy.test.mjs`. The browser workflow exercises a mobile viewport, simulated provider frames, delayed signature verification and a recorded payment. Provider-backed signing and charging use the duo's test credentials on the commissioned backend.
