@@ -17,6 +17,11 @@ test("pins brand and validates test checkout evidence",async()=>{
  const r=await handleServiceBooking(req(),env,async(url,options)=>{assert.equal(url,api+"/api/public/service-bookings/"+id);assert.deepEqual(JSON.parse(options.body),{brand,access});assert.equal(options.redirect,"error");assert.equal(options.headers["x-wgos-booking-origin"],site);return Response.json({ok:true,booking})});
  assert.equal(r.status,200);const j=await r.json();assert.equal(j.booking.brandId,brand);assert.equal(j.booking.unexpected,undefined);
  assert.equal((await handleServiceBooking(req(),env,async()=>Response.json({ok:true,booking:{...booking,brandId:"other"}}))).status,503);
+ const confirmed=state=>handleServiceBooking(req(),env,async()=>Response.json({ok:true,booking:{...booking,state,bookingConfirmed:true}}));
+ assert.equal((await confirmed("PAYMENT_OPEN")).status,503);
+ const recorded=await (await confirmed("PAYMENT_RECORDED")).json();
+ assert.equal(recorded.booking.bookingConfirmed,true);
+ assert.equal(recorded.booking.embeddedCheckout,undefined);
 });
 
 test("agreement review uses the same private link and never opens a payment",async()=>{

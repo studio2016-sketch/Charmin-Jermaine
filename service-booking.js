@@ -107,7 +107,11 @@
       amount.textContent = (b.paymentKind === "DEPOSIT" ? "Booking deposit" : "Booking payment") + " · " + money;
       if (b.state !== "PAYMENT_OPEN" && session) { session.destroy(); session = null; }
       if (b.state === "PAYMENT_RECORDED") {
-        show("WGOS recorded your test payment. The booking team will confirm the date separately.");
+        if (b.bookingConfirmed) {
+          show("The booking team confirmed the engagement in your signed test agreement.");
+        } else {
+          show("WGOS recorded your test payment. Booking confirmation is pending.", "Check booking confirmation", pay);
+        }
       } else if (b.state === "PAYMENT_PROCESSING") {
         show("Payment submitted. WGOS is verifying your receipt.", "Check receipt", pay);
       } else if (b.state === "REVIEW_REQUIRED") {
